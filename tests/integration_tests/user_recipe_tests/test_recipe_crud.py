@@ -186,12 +186,16 @@ def test_create_by_url(
             assert tag["name"] in expected_tags
 
 
-@pytest.mark.parametrize("use_json", [True, False])
+@pytest.mark.parametrize(
+    "use_json, surrounding_whitespace",
+    [(True, False), (False, False), (True, True), (False, True)],
+)
 def test_create_by_html_or_json(
     api_client: TestClient,
     unique_user: TestUser,
     monkeypatch: MonkeyPatch,
     use_json: bool,
+    surrounding_whitespace: bool,
 ):
     # Skip image downloader
     monkeypatch.setattr(
@@ -211,6 +215,8 @@ def test_create_by_html_or_json(
             data = json.dumps(json.loads(ld_json_data.string))
         else:
             data = "{}"
+    if surrounding_whitespace:
+        data = f"\n  {data}\n"
 
     response = api_client.post(
         api_routes.recipes_create_html_or_json,
